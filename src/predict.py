@@ -1,16 +1,41 @@
-"""Load a trained classifier and predict a headline."""
-from pathlib import Path
+
+"""Predict the category of a Russian news headline."""
+
 import joblib
 
-MODEL_PATH = Path("models/best_model.joblib")
+from src.preprocessing import clean_text
 
-def predict(text: str):
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError(f"Model not found: {MODEL_PATH}. Train first.")
-    model = joblib.load(MODEL_PATH)
-    return model.predict([text])[0]
+
+MODEL_PATH = "models/news_classifier.joblib"
+
+
+def main():
+    model_bundle = joblib.load(MODEL_PATH)
+
+    pipeline = model_bundle["pipeline"]
+    class_names = model_bundle["class_names"]
+
+    print("Russian News Classifier")
+    print("Enter a headline or type 'exit' to quit.")
+
+    while True:
+        headline = input("\nHeadline: ").strip()
+
+        if headline.lower() == "exit":
+            print("Goodbye!")
+            break
+
+        if not headline:
+            print("Please enter a headline.")
+            continue
+
+        cleaned_headline = clean_text(headline)
+
+        prediction = pipeline.predict([cleaned_headline])[0]
+        category = class_names[prediction]
+
+        print("Predicted category:", category)
+
 
 if __name__ == "__main__":
-    headline = input("Enter a Russian news headline: ").strip()
-    if headline:
-        print("Predicted category:", predict(headline))
+    main()
